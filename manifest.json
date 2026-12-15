@@ -1,0 +1,17 @@
+{
+  "name": "F1 Race Center",
+  "short_name": "F1 Center",
+  "start_url": "/F1-CENTER/",
+  "scope": "/F1-CENTER/",
+  "display": "standalone",
+  "background_color": "#101114",
+  "theme_color": "#E10600",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/33/F1.svg/512px-F1.svg.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
