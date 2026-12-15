@@ -9,46 +9,61 @@
   <meta name="theme-color" content="#101114">
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" sizes="512x512" href="/F1-CENTER/f1-center.png">
-  <title>F1 Race Center</title>
+  <title>F1 Center</title>
   <style>
     :root {
-      --bg: #101114;
-      --card: #1C1E23;
-      --card-2: #24272E;
-      --border: rgba(255,255,255,0.08);
-      --red: #E10600;
-      --text: #FFFFFF;
-      --sub: #A0A5B1;
-      --gold: #FFD700;
+      --bg: #101114; --card: #1C1E23; --card-2: #24272E; --card-3: #2A2D35;
+      --border: rgba(255,255,255,0.08); --red: #E10600; --text: #FFFFFF;
+      --sub: #A0A5B1; --gold: #FFD700; --silver: #C0C0C0; --bronze: #CD7F32;
+      --green: #39D353; --purple: #BF69FB; --orange: #FF8000;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
     body {
-      background: var(--bg);
-      color: var(--text);
+      background: var(--bg); color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", sans-serif;
-      padding: calc(env(safe-area-inset-top, 16px) + 8px) 16px 104px 16px;
+      padding: calc(env(safe-area-inset-top, 16px) + 8px) 16px 110px 16px;
       overflow-x: hidden;
     }
+
+    /* ===== HEADER ===== */
     .header {
       display: flex; justify-content: space-between; align-items: center;
-      padding: 10px 0 16px 0;
-      position: sticky; top: 0; background: rgba(16,17,20,0.88);
-      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-      z-index: 20;
+      padding: 10px 0 16px; position: sticky; top: 0;
+      background: rgba(16,17,20,0.94); backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px); z-index: 20;
     }
     .brand { display: flex; align-items: center; gap: 10px; }
     .brand-bar { width: 4px; height: 22px; background: var(--red); border-radius: 2px; box-shadow: 0 0 12px rgba(225,6,0,0.6); }
     .brand-title { font-size: 19px; font-weight: 800; letter-spacing: 0.4px; }
     .header-right { display: flex; align-items: center; gap: 8px; }
     .tz-pill {
-      background: rgba(225,6,0,0.14); color: #FF4D47; border: 1px solid rgba(225,6,0,0.35);
+      background: rgba(225,6,0,0.14); color: #FF4D47;
+      border: 1px solid rgba(225,6,0,0.35);
       font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 99px;
     }
     .refresh-btn {
       background: var(--card); border: 1px solid var(--border); color: var(--text);
       width: 30px; height: 30px; border-radius: 50%; font-size: 14px; font-weight: 700;
       display: flex; align-items: center; justify-content: center; cursor: pointer;
+      transition: transform 0.3s;
     }
+    .refresh-btn.spinning { animation: spin 0.6s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ===== PILLS ===== */
+    .pill-bar {
+      display: flex; gap: 5px; margin-bottom: 14px;
+      background: var(--card); border-radius: 12px; padding: 4px;
+      border: 1px solid var(--border);
+    }
+    .pill {
+      flex: 1; border: none; background: transparent; color: var(--sub);
+      padding: 8px 4px; border-radius: 9px; font-size: 12px; font-weight: 700;
+      cursor: pointer; transition: all 0.18s ease;
+    }
+    .pill.active { background: var(--red); color: #fff; box-shadow: 0 3px 10px rgba(225,6,0,0.4); }
+
+    /* ===== CARDS ===== */
     .card {
       background: var(--card); border: 1px solid var(--border);
       border-radius: 18px; padding: 14px 16px; margin-bottom: 14px;
@@ -59,57 +74,208 @@
       color: var(--red); text-transform: uppercase; margin-bottom: 12px;
       display: flex; justify-content: space-between; align-items: center;
     }
+    .card-subtitle {
+      font-size: 10px; color: var(--sub); font-weight: 700;
+      letter-spacing: 0.6px; text-transform: uppercase;
+      margin: 10px 0 6px; padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ===== ROWS ===== */
     .row {
       display: flex; align-items: center; justify-content: space-between;
       padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,0.05);
     }
     .row:last-child { border-bottom: none; padding-bottom: 2px; }
     .row-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
-    .pos { width: 22px; font-size: 13px; font-weight: 700; color: var(--sub); font-variant-numeric: tabular-nums; }
-    .pos.p1 { color: var(--gold); }
-    .team-stripe { width: 4px; height: 24px; border-radius: 2px; flex-shrink: 0; }
+
+    /* ===== POSITION BADGE ===== */
+    .pos-badge {
+      width: 26px; height: 26px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 800; flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+      background: rgba(255,255,255,0.05); color: var(--sub);
+    }
+    .pos-badge.p1 { background: rgba(255,215,0,0.15); color: var(--gold); }
+    .pos-badge.p2 { background: rgba(192,192,192,0.14); color: var(--silver); }
+    .pos-badge.p3 { background: rgba(205,127,50,0.14); color: var(--bronze); }
+
+    /* ===== TEAM STRIPE ===== */
+    .team-stripe { width: 4px; height: 28px; border-radius: 2px; flex-shrink: 0; }
+
+    /* ===== INFO BLOCK ===== */
     .info { display: flex; flex-direction: column; min-width: 0; }
     .name { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .sub { font-size: 11.5px; color: var(--sub); margin-top: 1px; }
+
+    /* ===== POINTS ===== */
     .pts {
       font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums;
-      background: var(--card-2); padding: 4px 9px; border-radius: 8px; margin-left: 8px;
+      background: var(--card-2); padding: 4px 9px; border-radius: 8px;
+      margin-left: 8px; flex-shrink: 0;
     }
+
+    /* ===== POINTS BAR ===== */
+    .pts-bar-wrap { flex: 1; height: 3px; background: rgba(255,255,255,0.07); border-radius: 2px; margin: 0 8px; }
+    .pts-bar { height: 3px; border-radius: 2px; transition: width 0.6s ease; }
+
+    /* ===== SPRINT BADGE ===== */
+    .sprint-badge {
+      display: inline-block; background: rgba(255,215,0,0.18); color: var(--gold);
+      border: 1px solid rgba(255,215,0,0.4); font-size: 9.5px; font-weight: 800;
+      padding: 2px 6px; border-radius: 99px; letter-spacing: 0.5px; margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    /* ===== HERO GP CARD ===== */
     .hero-gp {
-      background: linear-gradient(135deg, #221417 0%, #1C1E23 65%);
-      border: 1px solid rgba(225,6,0,0.35);
+      background: linear-gradient(135deg, #1a0f10 0%, #1C1E23 65%);
+      border: 1px solid rgba(225,6,0,0.4);
     }
-    .gp-title { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+    .gp-title { font-size: 20px; font-weight: 800; margin-bottom: 4px; line-height: 1.2; }
     .gp-sub { font-size: 12.5px; color: var(--sub); margin-bottom: 14px; }
     .countdown-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
     .cd-box {
-      background: rgba(0,0,0,0.35); border: 1px solid var(--border);
+      background: rgba(0,0,0,0.3); border: 1px solid var(--border);
       border-radius: 12px; padding: 10px 4px; text-align: center;
     }
-    .cd-num { font-size: 20px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
+    .cd-num { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
     .cd-lbl { font-size: 10px; color: var(--sub); text-transform: uppercase; margin-top: 2px; }
-    .session-time { font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text); }
-    .session-main { color: var(--gold); }
+    .session-time { font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--sub); flex-shrink: 0; }
+    .session-main { color: var(--gold); font-size: 13px; }
+
+    /* ===== RACE HEADER ===== */
+    .race-header {
+      background: linear-gradient(135deg, #1a0f10 0%, #1C1E23 100%);
+      border: 1px solid rgba(225,6,0,0.3); border-radius: 14px;
+      padding: 12px 14px; margin-bottom: 12px;
+    }
+    .race-round { font-size: 10px; color: var(--sub); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+    .race-name { font-size: 17px; font-weight: 800; margin: 2px 0; line-height: 1.2; }
+    .race-circuit { font-size: 12px; color: var(--sub); }
+
+    /* ===== RESULT ROW ===== */
+    .result-gap {
+      font-size: 12px; font-weight: 700; color: var(--sub); font-variant-numeric: tabular-nums;
+      text-align: right; white-space: nowrap;
+    }
+    .result-gap.leader { color: var(--text); }
+    .result-gap.dnf { color: rgba(225,6,0,0.75); font-size: 10.5px; }
+    .result-gap.lapped { color: rgba(255,215,0,0.7); font-size: 10.5px; }
+    .fl-badge {
+      background: rgba(191,105,251,0.2); color: var(--purple);
+      border: 1px solid rgba(191,105,251,0.4);
+      font-size: 9px; font-weight: 800; padding: 2px 5px; border-radius: 5px;
+      margin-left: 3px; vertical-align: middle;
+    }
+    .pts-small {
+      background: rgba(225,6,0,0.15); color: #FF6B68;
+      font-size: 11px; font-weight: 800; padding: 3px 6px; border-radius: 6px;
+      margin-left: 5px; min-width: 30px; text-align: center; flex-shrink: 0;
+    }
+    .pts-small.zero { background: rgba(255,255,255,0.04); color: var(--sub); }
+
+    /* ===== QUALIFYING ===== */
+    .qual-times { display: flex; gap: 4px; align-items: center; flex-shrink: 0; }
+    .q-time {
+      font-size: 10.5px; font-weight: 700; font-variant-numeric: tabular-nums;
+      padding: 3px 5px; border-radius: 6px; min-width: 50px; text-align: center;
+      background: rgba(255,255,255,0.05); color: var(--sub);
+    }
+    .q-time.best { background: rgba(57,211,83,0.12); color: var(--green); }
+    .q-time.pole { background: rgba(191,105,251,0.15); color: var(--purple); }
+    .q-time.out { background: rgba(225,6,0,0.08); color: rgba(225,6,0,0.6); }
+    .q-time.none { opacity: 0.25; }
+
+    /* ===== PIT STOPS ===== */
+    .pit-driver-block { margin-bottom: 14px; }
+    .pit-driver-header {
+      display: flex; align-items: center; gap: 8px; margin-bottom: 6px;
+      padding-bottom: 6px; border-bottom: 1px solid var(--border);
+    }
+    .pit-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0 5px 12px; }
+    .pit-dur {
+      font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums;
+      padding: 4px 8px; border-radius: 7px; min-width: 48px; text-align: center;
+    }
+    .pit-dur.fast { background: rgba(57,211,83,0.15); color: var(--green); }
+    .pit-dur.ok { background: rgba(255,215,0,0.12); color: var(--gold); }
+    .pit-dur.slow { background: rgba(225,6,0,0.12); color: rgba(225,6,0,0.9); }
+
+    /* ===== STATUS CHIPS ===== */
+    .status-chip {
+      font-size: 10.5px; font-weight: 700; padding: 3px 7px; border-radius: 6px;
+      white-space: nowrap; flex-shrink: 0;
+    }
+    .sc-finished { background: rgba(57,211,83,0.12); color: var(--green); }
+    .sc-lapped { background: rgba(255,215,0,0.1); color: var(--gold); }
+    .sc-dnf { background: rgba(225,6,0,0.12); color: rgba(225,6,0,0.85); }
+    .sc-dns { background: rgba(160,165,177,0.1); color: var(--sub); }
+
+    /* ===== CIRCUIT ===== */
+    .circuit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .circ-stat {
+      background: var(--card-2); border-radius: 10px; padding: 10px 12px;
+      border: 1px solid var(--border);
+    }
+    .circ-stat-label { font-size: 10px; color: var(--sub); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+    .circ-stat-value { font-size: 14px; font-weight: 700; }
+
+    /* ===== DRIVER GRID ===== */
+    .driver-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .driver-card {
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px 12px 12px 16px;
+      position: relative; overflow: hidden;
+    }
+    .driver-stripe {
+      position: absolute; left: 0; top: 0; bottom: 0;
+      width: 4px; border-radius: 14px 0 0 14px;
+    }
+    .driver-num {
+      font-size: 26px; font-weight: 900; color: rgba(255,255,255,0.07);
+      position: absolute; right: 8px; top: 6px; line-height: 1;
+    }
+    .driver-flag { font-size: 18px; margin-bottom: 5px; }
+    .driver-name { font-size: 13px; font-weight: 700; line-height: 1.25; }
+    .driver-team { font-size: 10.5px; color: var(--sub); margin-top: 3px; }
+
+    /* ===== LAP DATA ===== */
+    .lap-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+    .lap-row:last-child { border-bottom: none; }
+    .lap-time {
+      font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums;
+      background: var(--card-2); padding: 3px 7px; border-radius: 6px;
+    }
+
+    /* ===== VIEWS / TABBAR ===== */
+    .view { display: none; animation: fadeIn 0.2s ease; }
+    .view.active { display: block; }
+    .loading { text-align: center; color: var(--sub); padding: 28px 10px; font-size: 13px; }
+    .error { text-align: center; color: rgba(225,6,0,0.7); padding: 20px 10px; font-size: 12px; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
     .tabbar {
-      position: fixed; bottom: calc(env(safe-area-inset-bottom, 12px) + 8px); left: 16px; right: 16px;
-      background: rgba(28,30,35,0.9); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+      position: fixed; bottom: calc(env(safe-area-inset-bottom, 10px) + 6px);
+      left: 10px; right: 10px;
+      background: rgba(28,30,35,0.93); backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
       border: 1px solid rgba(255,255,255,0.12); border-radius: 22px;
-      display: flex; padding: 6px; gap: 6px; z-index: 30;
-      box-shadow: 0 14px 35px rgba(0,0,0,0.6);
+      display: flex; padding: 5px; gap: 3px; z-index: 30;
+      box-shadow: 0 14px 35px rgba(0,0,0,0.65);
     }
     .tab-btn {
       flex: 1; border: none; background: transparent; color: var(--sub);
-      padding: 11px 8px; border-radius: 16px; font-size: 13.5px; font-weight: 700;
+      padding: 9px 2px; border-radius: 16px; font-size: 10px; font-weight: 700;
       transition: all 0.2s ease; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 2px; line-height: 1.1;
     }
-    .tab-btn.active {
-      background: var(--red); color: #FFFFFF;
-      box-shadow: 0 4px 14px rgba(225,6,0,0.45);
-    }
-    .view { display: none; animation: fadeIn 0.2s ease; }
-    .view.active { display: block; }
-    .loading { text-align: center; color: var(--sub); padding: 30px 10px; font-size: 13px; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .tab-btn .tab-icon { font-size: 15px; }
+    .tab-btn.active { background: var(--red); color: #fff; box-shadow: 0 4px 14px rgba(225,6,0,0.45); }
   </style>
 </head>
 <body>
@@ -121,249 +287,786 @@
   </div>
   <div class="header-right">
     <div class="tz-pill">BOGOTÁ · GMT-5</div>
-    <button class="refresh-btn" onclick="loadAllData(true)" title="Actualizar">↻</button>
+    <button class="refresh-btn" id="refresh-btn" onclick="refreshCurrent()" title="Actualizar">↻</button>
   </div>
 </div>
 
-<div id="view-standings" class="view active">
-  <div class="card">
-    <div class="card-title"><span>Clasificación de Pilotos · Top 10</span><span id="season-drv"></span></div>
+<!-- TAB 1: TABLA (Standings) -->
+<div id="view-tabla" class="view active">
+  <div class="pill-bar">
+    <button class="pill active" id="pill-drv" onclick="showPill('drv')">🏎️ Pilotos</button>
+    <button class="pill" id="pill-con" onclick="showPill('con')">🏭 Constructores</button>
+  </div>
+  <div class="card" id="drivers-card">
+    <div class="card-title"><span>Campeonato de Pilotos</span><span id="season-drv"></span></div>
     <div id="drivers-list"><div class="loading">Cargando clasificación...</div></div>
   </div>
-  <div class="card">
-    <div class="card-title"><span>Clasificación de Constructores · Top 10</span><span id="season-con"></span></div>
+  <div class="card" id="constructors-card" style="display:none">
+    <div class="card-title"><span>Campeonato de Constructores</span><span id="season-con"></span></div>
     <div id="constructors-list"><div class="loading">Cargando escuderías...</div></div>
   </div>
 </div>
 
-<div id="view-calendar" class="view">
-  <div class="card hero-gp" id="next-gp-card"><div class="loading">Cargando calendario...</div></div>
-  <div class="card">
-    <div class="card-title"><span>Horarios Fin de Semana (Bogotá GMT-5)</span></div>
-    <div id="sessions-list"></div>
+<!-- TAB 2: AGENDA (Calendar) -->
+<div id="view-agenda" class="view">
+  <div class="card hero-gp" id="next-gp-card">
+    <div class="loading">Cargando calendario...</div>
   </div>
   <div class="card">
-    <div class="card-title"><span>Próximos Grandes Premios</span></div>
-    <div id="upcoming-list"></div>
+    <div class="card-title"><span>Horarios (Bogotá GMT-5)</span></div>
+    <div id="sessions-list"><div class="loading">...</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span>Próximos Grandes Premios</span><span id="season-cal"></span></div>
+    <div id="upcoming-list"><div class="loading">...</div></div>
+  </div>
+</div>
+
+<!-- TAB 3: CARRERA (Last race results) -->
+<div id="view-carrera" class="view">
+  <div id="race-info-header"></div>
+  <div class="pill-bar">
+    <button class="pill active" id="pill-race" onclick="showResultPill('race')">🏁 Carrera</button>
+    <button class="pill" id="pill-qual" onclick="showResultPill('qual')">⏱️ Calificación</button>
+    <button class="pill" id="pill-sprint" onclick="showResultPill('sprint')">⚡ Sprint</button>
+  </div>
+  <div class="card" id="race-result-card">
+    <div class="card-title"><span>Resultado de Carrera</span></div>
+    <div id="race-results-list"><div class="loading">Cargando resultados...</div></div>
+  </div>
+  <div class="card" id="qual-result-card" style="display:none">
+    <div class="card-title"><span>Resultados Calificación</span><span style="color:var(--sub);font-size:9px">Q1 · Q2 · Q3</span></div>
+    <div id="qual-results-list"><div class="loading">Cargando calificación...</div></div>
+  </div>
+  <div class="card" id="sprint-result-card" style="display:none">
+    <div class="card-title"><span>Resultado Sprint</span></div>
+    <div id="sprint-results-list"><div class="loading">Cargando sprint...</div></div>
+  </div>
+</div>
+
+<!-- TAB 4: BOXES (Pit stops) -->
+<div id="view-boxes" class="view">
+  <div id="boxes-race-header"></div>
+  <div class="card">
+    <div class="card-title"><span>Estrategia de Boxes</span><span id="boxes-round"></span></div>
+    <div id="pitstops-list"><div class="loading">Cargando paradas en boxes...</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span>Estado Final · Vuelta 1</span></div>
+    <div id="lap1-list"><div class="loading">Cargando datos de vuelta...</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span>Incidentes y Retiros</span></div>
+    <div id="status-list"><div class="loading">Cargando estados...</div></div>
+  </div>
+</div>
+
+<!-- TAB 5: PISTA (Circuit + Drivers) -->
+<div id="view-pista" class="view">
+  <div class="card" id="circuit-card">
+    <div class="card-title"><span>Próximo Circuito</span></div>
+    <div id="circuit-info"><div class="loading">Cargando circuito...</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span>Pilotos Temporada</span><span id="drivers-count"></span></div>
+    <div id="drivers-grid" class="driver-grid"><div class="loading">Cargando pilotos...</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span>Escuderías Temporada</span></div>
+    <div id="constructors-grid"><div class="loading">Cargando escuderías...</div></div>
   </div>
 </div>
 
 <nav class="tabbar">
-  <button class="tab-btn active" id="btn-standings" onclick="switchTab('standings')">🏆 Clasificación</button>
-  <button class="tab-btn" id="btn-calendar" onclick="switchTab('calendar')">📅 Calendario</button>
+  <button class="tab-btn active" id="btn-tabla" onclick="switchTab('tabla')">
+    <span class="tab-icon">🏆</span>Tabla
+  </button>
+  <button class="tab-btn" id="btn-agenda" onclick="switchTab('agenda')">
+    <span class="tab-icon">📅</span>Agenda
+  </button>
+  <button class="tab-btn" id="btn-carrera" onclick="switchTab('carrera')">
+    <span class="tab-icon">🏁</span>Carrera
+  </button>
+  <button class="tab-btn" id="btn-boxes" onclick="switchTab('boxes')">
+    <span class="tab-icon">🔧</span>Boxes
+  </button>
+  <button class="tab-btn" id="btn-pista" onclick="switchTab('pista')">
+    <span class="tab-icon">🌍</span>Pista
+  </button>
 </nav>
 
 <script>
-const BASE_URL = "https://api.jolpi.ca/ergast/f1";
-const TZ = "America/Bogota";
+// =====================================================================
+// F1 CENTER — v2.0 | Jolpica F1 API (api.jolpi.ca) — 10 endpoints
+// Endpoints usados:
+//  1. /current/driverStandings.json       — Campeonato pilotos
+//  2. /current/constructorStandings.json  — Campeonato constructores
+//  3. /{year}.json                        — Calendario de la temporada
+//  4. /current/last/results.json          — Resultados última carrera
+//  5. /current/last/qualifying.json       — Calificación última carrera
+//  6. /current/sprint.json                — Sprints de la temporada
+//  7. /current/last/pitstops.json         — Boxes última carrera
+//  8. /current/last/laps/1.json           — Orden vuelta 1
+//  9. /current/circuits.json              — Circuitos de la temporada
+// 10. /current/drivers.json               — Pilotos de la temporada
+// 11. /current/constructors.json          — Escuderías de la temporada
+// =====================================================================
+
+const BASE = "https://api.jolpi.ca/ergast/f1";
+const TZ   = "America/Bogota";
+const TTL  = 3600000; // 1h cache
 
 const TEAM_COLORS = {
-  mercedes: "#27F4D2", ferrari: "#E8002D", red_bull: "#3671C6", mclaren: "#FF8000",
-  rb: "#6692FF", racing_bulls: "#6692FF", alpine: "#FF87BC", haas: "#B6BABD",
-  audi: "#F50537", sauber: "#52E252", kick_sauber: "#52E252", williams: "#64C4FF",
-  aston_martin: "#229971", cadillac: "#D4AF37"
+  mercedes:"#27F4D2", ferrari:"#E8002D", red_bull:"#3671C6",
+  mclaren:"#FF8000", rb:"#6692FF", racing_bulls:"#6692FF",
+  alpine:"#FF87BC", haas:"#B6BABD", audi:"#F50537",
+  sauber:"#52E252", kick_sauber:"#52E252", williams:"#64C4FF",
+  aston_martin:"#229971", cadillac:"#D4AF37", stake:"#52E252"
 };
 
 const FLAGS = {
-  "Italian": "🇮🇹", "Dutch": "🇳🇱", "British": "🇬🇧", "Monegasque": "🇲🇨",
-  "Australian": "🇦🇺", "French": "🇫🇷", "New Zealander": "🇳🇿", "Argentine": "🇦🇷",
-  "Brazilian": "🇧🇷", "German": "🇩🇪", "Spanish": "🇪🇸", "Thai": "🇹🇭",
-  "Japanese": "🇯🇵", "Canadian": "🇨🇦", "Finnish": "🇫🇮", "Mexican": "🇲🇽",
-  "American": "🇺🇸", "Swiss": "🇨🇭", "Austrian": "🇦🇹", "Danish": "🇩🇰",
-  "Chinese": "🇨🇳", "Belgian": "🇧🇪", "Polish": "🇵🇱", "Swedish": "🇸🇪",
-  "Australia": "🇦🇺", "China": "🇨🇳", "Japan": "🇯🇵", "Bahrain": "🇧🇭",
-  "Saudi Arabia": "🇸🇦", "USA": "🇺🇸", "United States": "🇺🇸", "Italy": "🇮🇹",
-  "Monaco": "🇲🇨", "Canada": "🇨🇦", "Spain": "🇪🇸", "Austria": "🇦🇹",
-  "UK": "🇬🇧", "United Kingdom": "🇬🇧", "Hungary": "🇭🇺", "Belgium": "🇧🇪",
-  "Netherlands": "🇳🇱", "Azerbaijan": "🇦🇿", "Singapore": "🇸🇬", "Mexico": "🇲🇽",
-  "Brazil": "🇧🇷", "UAE": "🇦🇪", "United Arab Emirates": "🇦🇪", "Qatar": "🇶🇦",
-  "Portugal": "🇵🇹", "Turkey": "🇹🇷", "Türkiye": "🇹🇷"
+  "Italian":"🇮🇹","Dutch":"🇳🇱","British":"🇬🇧","Monegasque":"🇲🇨",
+  "Australian":"🇦🇺","French":"🇫🇷","New Zealander":"🇳🇿","Argentine":"🇦🇷",
+  "Brazilian":"🇧🇷","German":"🇩🇪","Spanish":"🇪🇸","Thai":"🇹🇭",
+  "Japanese":"🇯🇵","Canadian":"🇨🇦","Finnish":"🇫🇮","Mexican":"🇲🇽",
+  "American":"🇺🇸","Swiss":"🇨🇭","Austrian":"🇦🇹","Danish":"🇩🇰",
+  "Chinese":"🇨🇳","Belgian":"🇧🇪","Polish":"🇵🇱","Swedish":"🇸🇪",
+  "South African":"🇿🇦","Irish":"🇮🇪","Colombian":"🇨🇴","Venezuelan":"🇻🇪",
+  "Russia":"🇷🇺","Portuguese":"🇵🇹","Hungarian":"🇭🇺",
+  "Australia":"🇦🇺","China":"🇨🇳","Japan":"🇯🇵","Bahrain":"🇧🇭",
+  "Saudi Arabia":"🇸🇦","USA":"🇺🇸","United States":"🇺🇸","Italy":"🇮🇹",
+  "Monaco":"🇲🇨","Canada":"🇨🇦","Spain":"🇪🇸","Austria":"🇦🇹",
+  "UK":"🇬🇧","United Kingdom":"🇬🇧","Hungary":"🇭🇺","Belgium":"🇧🇪",
+  "Netherlands":"🇳🇱","Azerbaijan":"🇦🇿","Singapore":"🇸🇬","Mexico":"🇲🇽",
+  "Brazil":"🇧🇷","UAE":"🇦🇪","United Arab Emirates":"🇦🇪","Qatar":"🇶🇦",
+  "Portugal":"🇵🇹","Turkey":"🇹🇷","Türkiye":"🇹🇷","France":"🇫🇷",
+  "Germany":"🇩🇪","Argentina":"🇦🇷","Switzerland":"🇨🇭","South Africa":"🇿🇦",
+  "Vietnam":"🇻🇳","Las Vegas":"🇺🇸","Miami":"🇺🇸"
 };
 
 const getFlag = k => FLAGS[k] || "🏁";
-const shortTeam = n => (n || "").replace(" F1 Team", "").replace(" Racing", "").replace("Scuderia ", "").trim();
+const shortTeam = n => (n||"")
+  .replace(" F1 Team","").replace(" Racing","")
+  .replace("Scuderia ","").replace("BWT Alpine","Alpine").trim();
+
 function getTeamHex(id, name) {
-  const k = (id || "").toLowerCase().replace(/\s+/g, "_");
+  const k = (id||"").toLowerCase().replace(/\s+/g,"_");
   if (TEAM_COLORS[k]) return TEAM_COLORS[k];
-  const n = (name || "").toLowerCase();
-  for (const [key, val] of Object.entries(TEAM_COLORS)) {
-    if (n.includes(key.replace("_", " "))) return val;
+  const n = (name||"").toLowerCase();
+  for (const [key,val] of Object.entries(TEAM_COLORS)) {
+    if (n.includes(key.replace(/_/g," "))) return val;
   }
   return "#8E929F";
 }
 
-function fmtBogota(d, t) {
+function fmt(d, t) {
   if (!d) return "Pendiente";
-  if (!t) return new Intl.DateTimeFormat("es-CO", { timeZone: TZ, day: "2-digit", month: "short" }).format(new Date(`${d}T12:00:00Z`)) + " · Por confirmar";
+  if (!t) {
+    const s = new Intl.DateTimeFormat("es-CO",{timeZone:TZ,day:"2-digit",month:"short"})
+      .format(new Date(`${d}T12:00:00Z`));
+    return `${s} · Por confirmar`;
+  }
   const dt = new Date(`${d}T${t}`);
-  const day = new Intl.DateTimeFormat("es-CO", { timeZone: TZ, weekday: "short", day: "2-digit", month: "short" }).format(dt).replace(".", "");
-  const hr = new Intl.DateTimeFormat("es-CO", { timeZone: TZ, hour: "2-digit", minute: "2-digit", hour12: false }).format(dt);
+  const day = new Intl.DateTimeFormat("es-CO",{timeZone:TZ,weekday:"short",day:"2-digit",month:"short"})
+    .format(dt).replace(".","");
+  const hr = new Intl.DateTimeFormat("es-CO",{timeZone:TZ,hour:"2-digit",minute:"2-digit",hour12:false}).format(dt);
   return `${day} · ${hr} COT`;
 }
 
 function fmtShort(d, t) {
   if (!d) return "";
-  return new Intl.DateTimeFormat("es-CO", { timeZone: TZ, day: "2-digit", month: "short", year: "numeric" }).format(new Date(`${d}T${t || "12:00:00Z"}`));
+  return new Intl.DateTimeFormat("es-CO",{timeZone:TZ,day:"2-digit",month:"short",year:"numeric"})
+    .format(new Date(`${d}T${t||"12:00:00Z"}`));
 }
+
+// ===== CACHE =====
+const getCached = k => {
+  try {
+    const r = localStorage.getItem(k);
+    if (!r) return null;
+    const p = JSON.parse(r);
+    return (Date.now()-p.ts) < TTL ? p.data : null;
+  } catch { return null; }
+};
+const setCache = (k,d) => {
+  try { localStorage.setItem(k,JSON.stringify({ts:Date.now(),data:d})); } catch {}
+};
+
+async function fetchC(endpoint, key, force=false) {
+  if (!force) { const c=getCached(key); if (c) return c; }
+  const res = await fetch(`${BASE}${endpoint}`);
+  const json = await res.json();
+  setCache(key, json);
+  return json;
+}
+
+// ===== TAB MANAGEMENT =====
+let loadedTabs = new Set(["tabla","agenda"]);
+let cdTimer = null;
 
 function switchTab(tab) {
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-  document.getElementById('view-' + tab).classList.add('active');
-  document.getElementById('btn-' + tab).classList.add('active');
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-}
-
-async function fetchCached(endpoint, key, force) {
-  if (!force) {
-    const raw = localStorage.getItem(key);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if ((Date.now() - parsed.ts) < 3600000) return parsed.data;
-    }
+  document.getElementById('view-'+tab).classList.add('active');
+  document.getElementById('btn-'+tab).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+  if (!loadedTabs.has(tab)) {
+    loadedTabs.add(tab);
+    if (tab==='carrera') loadResults();
+    else if (tab==='boxes') loadBoxes();
+    else if (tab==='pista') loadPista();
   }
-  const res = await fetch(`${BASE_URL}${endpoint}`);
-  const json = await res.json();
-  localStorage.setItem(key, JSON.stringify({ ts: Date.now(), data: json }));
-  return json;
 }
 
-let timerId = null;
+function showPill(type) {
+  document.getElementById('drivers-card').style.display = type==='drv' ? '' : 'none';
+  document.getElementById('constructors-card').style.display = type==='con' ? '' : 'none';
+  document.getElementById('pill-drv').classList.toggle('active', type==='drv');
+  document.getElementById('pill-con').classList.toggle('active', type==='con');
+}
 
-async function loadAllData(force = false) {
+function showResultPill(type) {
+  ['race','qual','sprint'].forEach(t => {
+    document.getElementById(t+'-result-card').style.display = t===type ? '' : 'none';
+    document.getElementById('pill-'+t).classList.toggle('active', t===type);
+  });
+}
+
+function refreshCurrent() {
+  const btn = document.getElementById('refresh-btn');
+  btn.classList.add('spinning');
+  const tab = document.querySelector('.view.active')?.id.replace('view-','') || 'tabla';
+  loadedTabs.delete(tab);
+  loadedTabs.add(tab);
+  const force = true;
+  if (tab==='tabla') loadStandings(force);
+  else if (tab==='agenda') loadCalendar(force);
+  else if (tab==='carrera') loadResults(force);
+  else if (tab==='boxes') loadBoxes(force);
+  else if (tab==='pista') loadPista(force);
+  setTimeout(() => btn.classList.remove('spinning'), 1200);
+}
+
+// ===== TAB 1: STANDINGS =====
+async function loadStandings(force=false) {
   const y = new Date().getFullYear();
   try {
-    let [drvJ, conJ] = await Promise.all([
-      fetchCached("/current/driverStandings.json", `drv_${y}`, force),
-      fetchCached("/current/constructorStandings.json", `con_${y}`, force)
+    let [dJ,cJ] = await Promise.all([
+      fetchC("/current/driverStandings.json", `drv_${y}`, force),   // endpoint 1
+      fetchC("/current/constructorStandings.json", `con_${y}`, force) // endpoint 2
     ]);
-    let drivers = drvJ?.MRData?.StandingsTable?.StandingsLists?.[0]?.DriverStandings || [];
-    let constructors = conJ?.MRData?.StandingsTable?.StandingsLists?.[0]?.ConstructorStandings || [];
-    let season = drvJ?.MRData?.StandingsTable?.season || String(y);
+    let drivers = dJ?.MRData?.StandingsTable?.StandingsLists?.[0]?.DriverStandings || [];
+    let cons    = cJ?.MRData?.StandingsTable?.StandingsLists?.[0]?.ConstructorStandings || [];
+    let season  = dJ?.MRData?.StandingsTable?.season || String(y);
 
-    if (drivers.length === 0) {
-      const py = y - 1;
-      [drvJ, conJ] = await Promise.all([
-        fetchCached(`/${py}/driverStandings.json`, `drv_${py}`, force),
-        fetchCached(`/${py}/constructorStandings.json`, `con_${py}`, force)
+    if (!drivers.length) {
+      const py = y-1;
+      [dJ,cJ] = await Promise.all([
+        fetchC(`/${py}/driverStandings.json`, `drv_${py}`, force),
+        fetchC(`/${py}/constructorStandings.json`, `con_${py}`, force)
       ]);
-      drivers = drvJ?.MRData?.StandingsTable?.StandingsLists?.[0]?.DriverStandings || [];
-      constructors = conJ?.MRData?.StandingsTable?.StandingsLists?.[0]?.ConstructorStandings || [];
-      season = String(py);
+      drivers = dJ?.MRData?.StandingsTable?.StandingsLists?.[0]?.DriverStandings || [];
+      cons    = cJ?.MRData?.StandingsTable?.StandingsLists?.[0]?.ConstructorStandings || [];
+      season  = String(py);
     }
 
     document.getElementById('season-drv').textContent = `TEMP. ${season}`;
     document.getElementById('season-con').textContent = `TEMP. ${season}`;
 
-    document.getElementById('drivers-list').innerHTML = drivers.slice(0, 10).map(d => {
-      const c = d.Constructors?.[0] || {};
+    const maxD = parseFloat(drivers[0]?.points||1);
+    const maxC = parseFloat(cons[0]?.points||1);
+
+    document.getElementById('drivers-list').innerHTML = drivers.map((d,i) => {
+      const c = d.Constructors?.[0]||{};
+      const hex = getTeamHex(c.constructorId, c.name);
+      const pct = Math.round(parseFloat(d.points)/maxD*100);
+      const pc  = i===0?'p1':i===1?'p2':i===2?'p3':'';
+      const wins= parseInt(d.wins||0);
+      const gap = i===0 ? '' : ` · −${maxD-parseFloat(d.points)} pts`;
       return `<div class="row">
         <div class="row-left">
-          <div class="pos ${d.position === '1' ? 'p1' : ''}">${d.position}</div>
-          <div class="team-stripe" style="background:${getTeamHex(c.constructorId, c.name)}"></div>
+          <div class="pos-badge ${pc}">${d.position}</div>
+          <div class="team-stripe" style="background:${hex}"></div>
           <div class="info">
             <div class="name">${getFlag(d.Driver?.nationality)} ${d.Driver?.givenName} ${d.Driver?.familyName}</div>
-            <div class="sub">${shortTeam(c.name)}</div>
+            <div class="sub">${shortTeam(c.name)}${wins?' · '+wins+(wins===1?' victoria':' victorias'):''}${gap}</div>
           </div>
         </div>
-        <div class="pts">${d.points} pts</div>
+        <div style="display:flex;align-items:center;gap:5px;">
+          <div class="pts-bar-wrap" style="width:55px"><div class="pts-bar" style="background:${hex};width:${pct}%"></div></div>
+          <div class="pts">${d.points}</div>
+        </div>
       </div>`;
     }).join('');
 
-    document.getElementById('constructors-list').innerHTML = constructors.slice(0, 10).map(c => {
-      const cons = c.Constructor || {};
+    document.getElementById('constructors-list').innerHTML = cons.map((c,i) => {
+      const co = c.Constructor||{};
+      const hex= getTeamHex(co.constructorId, co.name);
+      const pct= Math.round(parseFloat(c.points)/maxC*100);
+      const pc = i===0?'p1':i===1?'p2':i===2?'p3':'';
+      const gap= i===0?'':` · −${maxC-parseFloat(c.points)} pts`;
       return `<div class="row">
         <div class="row-left">
-          <div class="pos ${c.position === '1' ? 'p1' : ''}">${c.position}</div>
-          <div class="team-stripe" style="background:${getTeamHex(cons.constructorId, cons.name)}"></div>
-          <div class="info"><div class="name">${getFlag(cons.nationality)} ${cons.name}</div></div>
+          <div class="pos-badge ${pc}">${c.position}</div>
+          <div class="team-stripe" style="background:${hex}"></div>
+          <div class="info">
+            <div class="name">${getFlag(co.nationality)} ${co.name}</div>
+            <div class="sub">${co.nationality}${gap}</div>
+          </div>
         </div>
-        <div class="pts">${c.points} pts</div>
+        <div style="display:flex;align-items:center;gap:5px;">
+          <div class="pts-bar-wrap" style="width:55px"><div class="pts-bar" style="background:${hex};width:${pct}%"></div></div>
+          <div class="pts">${c.points}</div>
+        </div>
       </div>`;
     }).join('');
-  } catch (e) {
-    document.getElementById('drivers-list').innerHTML = `<div class="loading">Sin conexión con el servidor F1.</div>`;
-  }
 
+  } catch(e) {
+    document.getElementById('drivers-list').innerHTML=`<div class="error">Error al cargar clasificación</div>`;
+    console.error(e);
+  }
+}
+
+// ===== TAB 2: CALENDAR =====
+async function loadCalendar(force=false) {
+  const y = new Date().getFullYear();
   try {
-    let schedJ = await fetchCached(`/${y}.json?limit=100`, `sched_${y}`, force);
-    let races = schedJ?.MRData?.RaceTable?.Races || [];
-    const now = Date.now();
-    let upcoming = races.filter(r => (new Date(`${r.date}T${r.time || "14:00:00Z"}`).getTime() + 10800000) > now);
+    let schedJ = await fetchC(`/${y}.json?limit=100`, `sched_${y}`, force); // endpoint 3
+    let races   = schedJ?.MRData?.RaceTable?.Races||[];
+    const now   = Date.now();
+    let upcoming= races.filter(r=>(new Date(`${r.date}T${r.time||"14:00:00Z"}`).getTime()+10800000)>now);
     let calSeason = String(y);
 
-    if (upcoming.length === 0) {
-      const ny = y + 1;
-      schedJ = await fetchCached(`/${ny}.json?limit=100`, `sched_${ny}`, force);
-      upcoming = (schedJ?.MRData?.RaceTable?.Races || []).filter(r => (new Date(`${r.date}T${r.time || "14:00:00Z"}`).getTime() + 10800000) > now);
-      calSeason = String(ny);
+    if (!upcoming.length) {
+      const ny=y+1;
+      schedJ = await fetchC(`/${ny}.json?limit=100`, `sched_${ny}`, force);
+      races  = schedJ?.MRData?.RaceTable?.Races||[];
+      upcoming=races.filter(r=>(new Date(`${r.date}T${r.time||"14:00:00Z"}`).getTime()+10800000)>now);
+      calSeason=String(ny);
     }
 
+    document.getElementById('season-cal').textContent=`TEMP. ${calSeason}`;
     const nr = upcoming[0];
-    const hero = document.getElementById('next-gp-card');
+    const hero= document.getElementById('next-gp-card');
+
     if (!nr) {
-      hero.innerHTML = `<div class="card-title">Próximo Gran Premio</div><div class="sub">Calendario pendiente de confirmación</div>`;
+      hero.innerHTML=`<div class="card-title">Próximo Gran Premio</div><div class="sub">Temporada concluida.</div>`;
       return;
     }
 
-    const country = nr.Circuit?.Location?.country || "";
-    hero.innerHTML = `
-      <div class="card-title"><span>Próximo Gran Premio</span><span>TEMP. ${calSeason}</span></div>
-      <div class="gp-title">${getFlag(country)} ${nr.raceName}</div>
-      <div class="gp-sub">${nr.Circuit?.circuitName || ""} · ${country} · ${fmtShort(nr.date, nr.time)}</div>
+    const country = nr.Circuit?.Location?.country||"";
+    const isSprint= !!nr.Sprint;
+    hero.innerHTML=`
+      <div class="card-title"><span>Próxima Carrera · R${nr.round}</span><span>TEMP. ${calSeason}</span></div>
+      <div class="gp-title">${getFlag(country)} ${nr.raceName}${isSprint?'<span class="sprint-badge">SPRINT</span>':''}</div>
+      <div class="gp-sub">${nr.Circuit?.circuitName||""} · ${country} · ${fmtShort(nr.date,nr.time)}</div>
       <div class="countdown-grid">
         <div class="cd-box"><div class="cd-num" id="cd-d">--</div><div class="cd-lbl">Días</div></div>
         <div class="cd-box"><div class="cd-num" id="cd-h">--</div><div class="cd-lbl">Horas</div></div>
         <div class="cd-box"><div class="cd-num" id="cd-m">--</div><div class="cd-lbl">Min</div></div>
         <div class="cd-box"><div class="cd-num" id="cd-s">--</div><div class="cd-lbl">Seg</div></div>
-      </div>
-    `;
+      </div>`;
 
-    const sessions = [
-      { l: "Prácticas Libres 1 (FP1)", t: nr.FirstPractice ? fmtBogota(nr.FirstPractice.date, nr.FirstPractice.time) : "Pendiente" },
-      nr.Sprint
-        ? { l: "Carrera Sprint", t: fmtBogota(nr.Sprint.date, nr.Sprint.time) }
-        : { l: "Prácticas Libres 2 (FP2)", t: nr.SecondPractice ? fmtBogota(nr.SecondPractice.date, nr.SecondPractice.time) : "Pendiente" },
-      { l: "Clasificación (Qualy)", t: nr.Qualifying ? fmtBogota(nr.Qualifying.date, nr.Qualifying.time) : "Pendiente" },
-      { l: "Carrera Principal", t: fmtBogota(nr.date, nr.time), main: true }
-    ];
+    const sessions=[];
+    if (nr.FirstPractice) sessions.push({l:"FP1 · Práctica Libre 1",t:fmt(nr.FirstPractice.date,nr.FirstPractice.time)});
+    if (nr.SprintQualifying) sessions.push({l:"⚡ Calificación Sprint",t:fmt(nr.SprintQualifying.date,nr.SprintQualifying.time)});
+    else if (nr.SecondPractice) sessions.push({l:"FP2 · Práctica Libre 2",t:fmt(nr.SecondPractice.date,nr.SecondPractice.time)});
+    if (nr.ThirdPractice) sessions.push({l:"FP3 · Práctica Libre 3",t:fmt(nr.ThirdPractice.date,nr.ThirdPractice.time)});
+    if (nr.Sprint) sessions.push({l:"⚡ Carrera Sprint",t:fmt(nr.Sprint.date,nr.Sprint.time)});
+    if (nr.Qualifying) sessions.push({l:"⏱️ Calificación",t:fmt(nr.Qualifying.date,nr.Qualifying.time)});
+    sessions.push({l:"🏁 Gran Premio",t:fmt(nr.date,nr.time),main:true});
 
-    document.getElementById('sessions-list').innerHTML = sessions.map(s => `
+    document.getElementById('sessions-list').innerHTML=sessions.map(s=>`
       <div class="row">
         <div class="sub" style="color:#E5E7EB;font-weight:500;">${s.l}</div>
-        <div class="session-time ${s.main ? 'session-main' : ''}">${s.t}</div>
-      </div>
-    `).join('');
+        <div class="session-time ${s.main?'session-main':''}">${s.t}</div>
+      </div>`).join('');
 
-    document.getElementById('upcoming-list').innerHTML = upcoming.slice(1, 12).map(u => `
+    document.getElementById('upcoming-list').innerHTML=upcoming.slice(1).map(u=>`
       <div class="row">
         <div class="row-left">
-          <div class="pos">R${u.round}</div>
+          <div class="pos-badge" style="font-size:10px;width:30px;">R${u.round}</div>
           <div class="info">
-            <div class="name">${getFlag(u.Circuit?.Location?.country)} ${u.raceName.replace("Grand Prix", "GP")}</div>
-            <div class="sub">${u.Circuit?.circuitName || ""}</div>
+            <div class="name">${getFlag(u.Circuit?.Location?.country)} ${u.raceName.replace("Grand Prix","GP")}${u.Sprint?'<span class="sprint-badge">S</span>':''}</div>
+            <div class="sub">${u.Circuit?.circuitName||""}</div>
           </div>
         </div>
-        <div class="session-time" style="font-size:11.5px;color:var(--sub);">${fmtBogota(u.date, u.time)}</div>
-      </div>
-    `).join('');
+        <div class="session-time">${fmt(u.date,u.time)}</div>
+      </div>`).join('');
 
-    if (timerId) clearInterval(timerId);
-    const targetMs = new Date(`${nr.date}T${nr.time || "14:00:00Z"}`).getTime();
-    const tick = () => {
-      const diff = targetMs - Date.now();
-      if (diff <= 0) return;
-      document.getElementById('cd-d').textContent = String(Math.floor(diff / 86400000)).padStart(2, '0');
-      document.getElementById('cd-h').textContent = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, '0');
-      document.getElementById('cd-m').textContent = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
-      document.getElementById('cd-s').textContent = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+    if (cdTimer) clearInterval(cdTimer);
+    const target=new Date(`${nr.date}T${nr.time||"14:00:00Z"}`).getTime();
+    const tick=()=>{
+      const diff=target-Date.now();
+      if (diff<=0){['cd-d','cd-h','cd-m','cd-s'].forEach(id=>document.getElementById(id)&&(document.getElementById(id).textContent='00'));return;}
+      const el=id=>document.getElementById(id);
+      if(el('cd-d')) el('cd-d').textContent=String(Math.floor(diff/86400000)).padStart(2,'0');
+      if(el('cd-h')) el('cd-h').textContent=String(Math.floor(diff%86400000/3600000)).padStart(2,'0');
+      if(el('cd-m')) el('cd-m').textContent=String(Math.floor(diff%3600000/60000)).padStart(2,'0');
+      if(el('cd-s')) el('cd-s').textContent=String(Math.floor(diff%60000/1000)).padStart(2,'0');
     };
     tick();
-    timerId = setInterval(tick, 1000);
-  } catch (e) {}
+    cdTimer=setInterval(tick,1000);
+
+  } catch(e) {
+    document.getElementById('next-gp-card').innerHTML=`<div class="error">Error al cargar calendario</div>`;
+    console.error(e);
+  }
 }
 
-loadAllData(false);
+// ===== TAB 3: RESULTS =====
+function statusCls(s) {
+  if (!s) return 'dnf';
+  if (s==='Finished') return 'leader';
+  if (s.startsWith('+')&&!s.includes('Lap')) return '';
+  if (s.startsWith('+')) return 'lapped';
+  return 'dnf';
+}
+function statusLabel(s) {
+  if (!s) return 'DNF';
+  const map={Engine:'Motor',Gearbox:'Caja',Accident:'Accid.',Collision:'Colisión',
+    Electrical:'Electr.',Hydraulics:'Hidrául.',Brakes:'Frenos',Suspension:'Suspens.',
+    'Power Unit':'PU',Retired:'Ret.',Disqualified:'DQ','Did Not Start':'DNS',
+    Withdrew:'WD','Spun off':'Spin',Overheating:'Calor',Clutch:'Embrague',
+    Tyre:'Neum.',Throttle:'Aceler.','Oil pressure':'Aceite','Water pressure':'Agua',
+    'Fuel pressure':'Comb.'};
+  return map[s]||s;
+}
+
+async function loadResults(force=false) {
+  try {
+    const [resJ, qualJ] = await Promise.all([
+      fetchC("/current/last/results.json",   "last_res",  force),  // endpoint 4
+      fetchC("/current/last/qualifying.json","last_qual", force)   // endpoint 5
+    ]);
+
+    const raceData= resJ?.MRData?.RaceTable?.Races?.[0];
+    const qualData= qualJ?.MRData?.RaceTable?.Races?.[0];
+
+    if (raceData) {
+      const co=raceData.Circuit?.Location?.country||"";
+      document.getElementById('race-info-header').innerHTML=`
+        <div class="race-header">
+          <div class="race-round">Ronda ${raceData.round||'?'} · ${raceData.season}</div>
+          <div class="race-name">${getFlag(co)} ${raceData.raceName}</div>
+          <div class="race-circuit">${raceData.Circuit?.circuitName||""} · ${fmtShort(raceData.date,raceData.time)}</div>
+        </div>`;
+    }
+
+    // Race results
+    const results=raceData?.Results||[];
+    document.getElementById('race-results-list').innerHTML=results.length
+      ? results.map((r,i)=>{
+          const c=r.Constructor||{};
+          const hex=getTeamHex(c.constructorId,c.name);
+          const pc=i===0?'p1':i===1?'p2':i===2?'p3':'';
+          const isFl=r.FastestLap?.rank==='1';
+          const pts=parseInt(r.points||0);
+          const cls=statusCls(r.status);
+          let gap=i===0?(r.Time?.time||'Ganador')
+            :cls==='lapped'?r.status
+            :cls==='dnf'?statusLabel(r.status)
+            :(r.Time?.time?`+${r.Time.time}`:r.status);
+          return `<div class="row">
+            <div class="row-left">
+              <div class="pos-badge ${pc}">${r.position}</div>
+              <div class="team-stripe" style="background:${hex}"></div>
+              <div class="info">
+                <div class="name">${getFlag(r.Driver?.nationality)} ${r.Driver?.givenName} ${r.Driver?.familyName}${isFl?'<span class="fl-badge">⚡FL</span>':''}</div>
+                <div class="sub">${shortTeam(c.name)} · #${r.Driver?.permanentNumber||r.number||'?'}</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
+              <div class="result-gap ${cls}">${gap}</div>
+              <div class="pts-small ${pts===0?'zero':''}">${pts>0?'+'+pts:'—'}</div>
+            </div>
+          </div>`;
+        }).join('')
+      : `<div class="loading">Sin resultados disponibles aún</div>`;
+
+    // Qualifying
+    const qualRes=qualData?.QualifyingResults||[];
+    document.getElementById('qual-results-list').innerHTML=qualRes.length
+      ? qualRes.map((r,i)=>{
+          const c=r.Constructor||{};
+          const hex=getTeamHex(c.constructorId,c.name);
+          const pc=i===0?'p1':i===1?'p2':i===2?'p3':'';
+          const q1c=!r.Q1?'none':i>=15?'out':'';
+          const q2c=!r.Q2?'none':i>=10?'out':'';
+          const q3c=!r.Q3?'none':i===0?'pole':'best';
+          return `<div class="row">
+            <div class="row-left">
+              <div class="pos-badge ${pc}">${r.position}</div>
+              <div class="team-stripe" style="background:${hex}"></div>
+              <div class="info">
+                <div class="name">${getFlag(r.Driver?.nationality)} ${r.Driver?.familyName}</div>
+                <div class="sub">${shortTeam(c.name)}</div>
+              </div>
+            </div>
+            <div class="qual-times">
+              <div class="q-time ${q1c}">${r.Q1||'—'}</div>
+              <div class="q-time ${q2c}">${r.Q2||'—'}</div>
+              <div class="q-time ${q3c}">${r.Q3||'—'}</div>
+            </div>
+          </div>`;
+        }).join('')
+      : `<div class="loading">Sin datos de calificación</div>`;
+
+    // Sprint
+    loadSprint(force);
+
+  } catch(e) {
+    document.getElementById('race-results-list').innerHTML=`<div class="error">Error al cargar resultados</div>`;
+    console.error(e);
+  }
+}
+
+async function loadSprint(force=false) {
+  try {
+    const spJ = await fetchC("/current/sprint.json","sprint_season",force); // endpoint 6
+    const sprints=spJ?.MRData?.RaceTable?.Races||[];
+    if (!sprints.length) {
+      document.getElementById('sprint-results-list').innerHTML=`<div class="loading">Sin sprints esta temporada</div>`;
+      return;
+    }
+    const last=sprints[sprints.length-1];
+    const sr=last?.SprintResults||[];
+    document.getElementById('sprint-results-list').innerHTML=sr.length
+      ? sr.map((r,i)=>{
+          const c=r.Constructor||{};
+          const hex=getTeamHex(c.constructorId,c.name);
+          const pc=i===0?'p1':i===1?'p2':i===2?'p3':'';
+          const pts=parseInt(r.points||0);
+          return `<div class="row">
+            <div class="row-left">
+              <div class="pos-badge ${pc}">${r.position}</div>
+              <div class="team-stripe" style="background:${hex}"></div>
+              <div class="info">
+                <div class="name">${getFlag(r.Driver?.nationality)} ${r.Driver?.givenName} ${r.Driver?.familyName}</div>
+                <div class="sub">${shortTeam(c.name)} · ${last.raceName.replace("Grand Prix","GP")}</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:4px;">
+              <div class="result-gap ${i===0?'leader':''}">${i===0?(r.Time?.time||'Ganador'):(r.Time?.time?'+'+r.Time.time:r.status)}</div>
+              <div class="pts-small ${pts===0?'zero':''}">${pts>0?'+'+pts:'—'}</div>
+            </div>
+          </div>`;
+        }).join('')
+      : `<div class="loading">Sprint programado — resultados próximamente</div>`;
+  } catch(e) {
+    document.getElementById('sprint-results-list').innerHTML=`<div class="loading">Sin datos de sprint</div>`;
+  }
+}
+
+// ===== TAB 4: BOXES =====
+async function loadBoxes(force=false) {
+  try {
+    const [pitsJ, resJ, lapJ] = await Promise.all([
+      fetchC("/current/last/pitstops.json?limit=100","last_pits",force), // endpoint 7
+      fetchC("/current/last/results.json","last_res",force),
+      fetchC("/current/last/laps/1.json","lap1",force)                   // endpoint 8
+    ]);
+
+    const raceData=resJ?.MRData?.RaceTable?.Races?.[0];
+    const pitstops=pitsJ?.MRData?.RaceTable?.Races?.[0]?.PitStops||[];
+    const results=raceData?.Results||[];
+    const lap1Timings=lapJ?.MRData?.RaceTable?.Races?.[0]?.Laps?.[0]?.Timings||[];
+
+    if (raceData) {
+      document.getElementById('boxes-round').textContent=`R${raceData.round}`;
+    }
+
+    // Pit stops
+    if (!pitstops.length) {
+      document.getElementById('pitstops-list').innerHTML=`<div class="loading">Sin datos de boxes disponibles</div>`;
+    } else {
+      const byDriver={};
+      pitstops.forEach(p=>{ if(!byDriver[p.driverId]) byDriver[p.driverId]=[]; byDriver[p.driverId].push(p); });
+      const dInfo={};
+      results.forEach(r=>{
+        dInfo[r.Driver?.driverId]={
+          name:`${r.Driver?.givenName} ${r.Driver?.familyName}`,
+          team:r.Constructor?.constructorId, teamName:r.Constructor?.name,
+          nat:r.Driver?.nationality, pos:r.position
+        };
+      });
+      const sorted=Object.entries(byDriver).sort((a,b)=>parseInt(dInfo[a[0]]?.pos||99)-parseInt(dInfo[b[0]]?.pos||99));
+      document.getElementById('pitstops-list').innerHTML=sorted.map(([drvId,stops])=>{
+        const info=dInfo[drvId]||{};
+        const hex=getTeamHex(info.team,info.teamName);
+        const totalStops=stops.length;
+        const stopsHtml=stops.map(s=>{
+          const dur=parseFloat(s.duration);
+          const cls=dur<23?'fast':dur<28?'ok':'slow';
+          return `<div class="pit-row">
+            <div class="sub" style="font-size:12px;">
+              Stop ${s.stop} · Vuelta <strong>${s.lap}</strong>
+              <span style="margin-left:4px;color:var(--sub)">@ ${s.time||''}</span>
+            </div>
+            <div class="pit-dur ${cls}">${s.duration}s</div>
+          </div>`;
+        }).join('');
+        return `<div class="pit-driver-block">
+          <div class="pit-driver-header">
+            <div class="team-stripe" style="background:${hex};height:20px;"></div>
+            <div style="font-size:13px;font-weight:700;">${getFlag(info.nat)} ${info.name||drvId}</div>
+            <div style="margin-left:auto;font-size:11px;color:var(--sub);">${totalStops} ${totalStops===1?'parada':'paradas'}</div>
+          </div>
+          ${stopsHtml}
+        </div>`;
+      }).join('');
+    }
+
+    // Lap 1 order
+    if (!lap1Timings.length) {
+      document.getElementById('lap1-list').innerHTML=`<div class="loading">Sin datos de vuelta 1</div>`;
+    } else {
+      const dInfo2={};
+      results.forEach(r=>{ dInfo2[r.Driver?.driverId]={
+        name:`${r.Driver?.givenName} ${r.Driver?.familyName}`,
+        nat:r.Driver?.nationality,
+        team:r.Constructor?.constructorId,teamName:r.Constructor?.name
+      };});
+      document.getElementById('lap1-list').innerHTML=
+        `<div style="font-size:11px;color:var(--sub);margin-bottom:8px;">Orden al final de la vuelta de formación — Vuelta 1</div>`+
+        lap1Timings.map((t,i)=>{
+          const info=dInfo2[t.driverId]||{};
+          const hex=getTeamHex(info.team,info.teamName);
+          const pc=i===0?'p1':i===1?'p2':i===2?'p3':'';
+          return `<div class="lap-row">
+            <div class="row-left" style="gap:8px;">
+              <div class="pos-badge ${pc}" style="font-size:11px;">${t.position}</div>
+              <div class="team-stripe" style="background:${hex};height:20px;"></div>
+              <div class="name" style="font-size:13px;">${getFlag(info.nat)} ${info.name||t.driverId}</div>
+            </div>
+            <div class="lap-time">${t.time||''}</div>
+          </div>`;
+        }).join('');
+    }
+
+    // Status breakdown
+    if (!results.length) {
+      document.getElementById('status-list').innerHTML=`<div class="loading">Sin datos de estado</div>`;
+    } else {
+      const statusMap={};
+      results.forEach(r=>{ const st=r.status; if(!statusMap[st]) statusMap[st]=[]; statusMap[st].push(`${r.Driver?.givenName} ${r.Driver?.familyName}`); });
+      const finished=Object.entries(statusMap).filter(([k])=>k==='Finished'||k.startsWith('+'));
+      const dnf=Object.entries(statusMap).filter(([k])=>k!=='Finished'&&!k.startsWith('+'));
+      let html='';
+      if (finished.length) {
+        html+=`<div class="card-subtitle">Clasificados</div>`;
+        finished.forEach(([st,drivers])=>{
+          const cls=st==='Finished'?'sc-finished':'sc-lapped';
+          html+=`<div class="row"><div class="sub" style="font-size:12.5px;">${drivers.join(', ')}</div><span class="status-chip ${cls}">${st==='Finished'?'✓ Fin':st}</span></div>`;
+        });
+      }
+      if (dnf.length) {
+        html+=`<div class="card-subtitle">No clasificados</div>`;
+        dnf.forEach(([st,drivers])=>{
+          html+=`<div class="row"><div class="sub" style="font-size:12.5px;">${drivers.join(', ')}</div><span class="status-chip sc-dnf">${statusLabel(st)}</span></div>`;
+        });
+      }
+      document.getElementById('status-list').innerHTML=html||`<div class="loading">Sin datos</div>`;
+    }
+
+  } catch(e) {
+    document.getElementById('pitstops-list').innerHTML=`<div class="error">Error al cargar boxes</div>`;
+    console.error(e);
+  }
+}
+
+// ===== TAB 5: PISTA =====
+async function loadPista(force=false) {
+  const y=new Date().getFullYear();
+  try {
+    const [circJ, drvsJ, consJ] = await Promise.all([
+      fetchC("/current/circuits.json?limit=30",    "circuits",      force), // endpoint 9
+      fetchC("/current/drivers.json?limit=50",     "drivers",       force), // endpoint 10
+      fetchC("/current/constructors.json?limit=20","constructors",  force)  // endpoint 11
+    ]);
+
+    // Standings cache for team assignment
+    const drvSt=getCached(`drv_${y}`)||getCached(`drv_${y-1}`);
+    const stMap={};
+    (drvSt?.MRData?.StandingsTable?.StandingsLists?.[0]?.DriverStandings||[])
+      .forEach(d=>{ stMap[d.Driver?.driverId]=d.Constructors?.[0]; });
+
+    // Next circuit from calendar cache
+    const schedCache=getCached(`sched_${y}`)||getCached(`sched_${y+1}`);
+    const races=schedCache?.MRData?.RaceTable?.Races||[];
+    const now=Date.now();
+    const nr=races.find(r=>(new Date(`${r.date}T${r.time||"14:00:00Z"}`).getTime()+10800000)>now);
+
+    if (nr?.Circuit) {
+      const c=nr.Circuit; const loc=c.Location||{};
+      document.getElementById('circuit-info').innerHTML=`
+        <div class="gp-title" style="font-size:17px;margin-bottom:4px;">${getFlag(loc.country)} ${c.circuitName}</div>
+        <div class="sub" style="margin-bottom:12px;">${loc.locality}, ${loc.country}</div>
+        <div class="circuit-grid">
+          <div class="circ-stat"><div class="circ-stat-label">País</div><div class="circ-stat-value">${getFlag(loc.country)} ${loc.country}</div></div>
+          <div class="circ-stat"><div class="circ-stat-label">Ciudad</div><div class="circ-stat-value">${loc.locality}</div></div>
+          <div class="circ-stat"><div class="circ-stat-label">Ronda</div><div class="circ-stat-value">R${nr.round} de ${nr.season||y}</div></div>
+          <div class="circ-stat"><div class="circ-stat-label">Carrera</div><div class="circ-stat-value">${fmtShort(nr.date)}</div></div>
+        </div>
+        <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border)">
+          <a href="${c.url}" target="_blank" rel="noopener" style="color:var(--red);font-size:12.5px;font-weight:700;text-decoration:none;">📖 Ver circuito en Wikipedia →</a>
+        </div>`;
+    } else {
+      document.getElementById('circuit-info').innerHTML=`<div class="sub">Circuito pendiente de confirmación</div>`;
+    }
+
+    // Drivers grid
+    const drivers=drvsJ?.MRData?.DriverTable?.Drivers||[];
+    document.getElementById('drivers-count').textContent=`${drivers.length} pilotos`;
+    document.getElementById('drivers-grid').innerHTML=drivers.map(d=>{
+      const cons=stMap[d.driverId];
+      const hex=cons?getTeamHex(cons.constructorId,cons.name):'#8E929F';
+      return `<div class="driver-card">
+        <div class="driver-stripe" style="background:${hex}"></div>
+        <div class="driver-flag">${getFlag(d.nationality)}</div>
+        <div class="driver-name">${d.givenName}<br>${d.familyName}</div>
+        <div class="driver-team">${cons?shortTeam(cons.name):''}</div>
+        <div class="driver-num">${d.permanentNumber||''}</div>
+      </div>`;
+    }).join('');
+
+    // Constructors list
+    const consList=consJ?.MRData?.ConstructorTable?.Constructors||[];
+    document.getElementById('constructors-grid').innerHTML=consList.map(c=>{
+      const hex=getTeamHex(c.constructorId,c.name);
+      return `<div class="row">
+        <div class="row-left">
+          <div class="team-stripe" style="background:${hex}"></div>
+          <div class="info">
+            <div class="name">${getFlag(c.nationality)} ${c.name}</div>
+            <div class="sub">${c.nationality}</div>
+          </div>
+        </div>
+        <a href="${c.url}" target="_blank" rel="noopener" style="color:var(--sub);font-size:18px;text-decoration:none;padding:4px;">↗</a>
+      </div>`;
+    }).join('');
+
+  } catch(e) {
+    document.getElementById('circuit-info').innerHTML=`<div class="error">Error al cargar información</div>`;
+    console.error(e);
+  }
+}
+
+// ===== INIT =====
+loadStandings();
+loadCalendar();
+
+// Auto-refresh activo cada 5 min si la pestaña está visible
+setInterval(()=>{
+  if (!document.hidden) {
+    const tab=document.querySelector('.view.active')?.id.replace('view-','')||'tabla';
+    if (tab==='tabla') loadStandings(true);
+    else if (tab==='agenda') loadCalendar(true);
+    else if (tab==='carrera') loadResults(true);
+    else if (tab==='boxes') loadBoxes(true);
+    else if (tab==='pista') loadPista(true);
+  }
+}, 300000);
 </script>
 </body>
 </html>
